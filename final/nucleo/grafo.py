@@ -55,14 +55,14 @@ class GrafoBairro:
             for trecho in origem.conexoes:
 
                 conecta_pontos = (
-                    trecho.ponto_origem == destino and trecho.ponto_destino == origem
-                ) or (
-                    trecho.ponto_origem == origem and trecho.ponto_destino == destino
-                )
+                                         trecho.ponto_origem == destino and trecho.ponto_destino == origem
+                                 ) or (
+                                         trecho.ponto_origem == origem and trecho.ponto_destino == destino
+                                 )
 
-            if conecta_pontos:
-                trecho.disponibilidade = disponibilidade
-                return True
+                if conecta_pontos:
+                    trecho.disponibilidade = disponibilidade
+                    return True
 
             return False
 
