@@ -333,19 +333,6 @@ def pontos_isolados(grafo):
 
 
 if __name__ == "__main__":
-    grafo = modulo_grafo.GrafoBairro()
 
-    grafo.adicionar_ponto(modulo_grafo.Ponto("A1", False))
-    grafo.adicionar_ponto(modulo_grafo.Ponto("A2", False))
-    grafo.adicionar_ponto(modulo_grafo.Ponto("A3", False))
-    grafo.adicionar_ponto(modulo_grafo.Ponto("B1", False))
-    grafo.adicionar_ponto(modulo_grafo.Ponto("B2", False))
-    grafo.adicionar_ponto(modulo_grafo.Ponto("UBS1", True))
+   pass
 
-    grafo.adicionar_trecho("A1", "A2", 3)
-    grafo.adicionar_trecho("A2", "A3", 4)
-    grafo.adicionar_trecho("A3", "UBS1", 2)
-
-    grafo.adicionar_trecho("B1", "B2", 5)
-
-    print("Pontos isolados:", pontos_isolados(grafo))
