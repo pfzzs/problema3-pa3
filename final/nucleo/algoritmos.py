@@ -211,55 +211,100 @@ def dijkstra(grafo, codigo_origem, codigo_destino):
     return distancias[indice_destino], rota
 
 
+def ubs_mais_proxima(grafo, codigo_origem):
+    origem = grafo.buscar_ponto(codigo_origem)
+
+    if origem is None:
+        return None, -1, None
+
+    pontos = grafo.pontos
+    quantidade = len(pontos)
+
+    indice_origem = pontos.index(origem)
+
+    distancias = [float("inf")] * quantidade
+    predecessores = [None] * quantidade
+    finalizados = [False] * quantidade
+
+    distancias[indice_origem] = 0
+
+    for _ in range(quantidade):
+
+        indice_menor = -1
+        menor_distancia = float("inf")
+
+        for i in range(quantidade):
+            if not finalizados[i] and distancias[i] < menor_distancia:
+                menor_distancia = distancias[i]
+                indice_menor = i
+
+
+        if indice_menor == -1:
+            break
+
+        ponto_atual = pontos[indice_menor]
+        finalizados[indice_menor] = True
+
+        if ponto_atual.eh_ubs:
+
+            rota = []
+            ponto_rota = ponto_atual
+
+            while ponto_rota is not None:
+                rota.append(ponto_rota.codigo)
+
+                indice_rota = pontos.index(ponto_rota)
+                ponto_rota = predecessores[indice_rota]
+
+            rota.reverse()
+
+            return (
+                ponto_atual.codigo,
+                distancias[indice_menor],
+                rota
+            )
+
+        for trecho in ponto_atual.conexoes:
+
+            if not trecho.disponibilidade:
+                continue
+
+            if ponto_atual == trecho.ponto_origem:
+                proximo_ponto = trecho.ponto_destino
+            else:
+                proximo_ponto = trecho.ponto_origem
+
+            indice_proximo = pontos.index(proximo_ponto)
+
+            if finalizados[indice_proximo]:
+                continue
+
+            novo_tempo = distancias[indice_menor] + trecho.minutos
+
+            if novo_tempo < distancias[indice_proximo]:
+                distancias[indice_proximo] = novo_tempo
+                predecessores[indice_proximo] = ponto_atual
+
+    # Nenhuma UBS foi encontrada.
+    return None, -1, None
+
 
 if __name__ == "__main__":
-
     grafo = modulo_grafo.GrafoBairro()
 
-    a1 = modulo_grafo.Ponto("A1", False)
-    a2 = modulo_grafo.Ponto("A2", False)
-    a3 = modulo_grafo.Ponto("A3", False)
-    b1 = modulo_grafo.Ponto("B1", False)
+    grafo.adicionar_ponto(modulo_grafo.Ponto("A1", False))
+    grafo.adicionar_ponto(modulo_grafo.Ponto("A2", False))
+    grafo.adicionar_ponto(modulo_grafo.Ponto("B1", False))
+    grafo.adicionar_ponto(modulo_grafo.Ponto("UBS1", True))
 
-    grafo.adicionar_ponto(a1)
-    grafo.adicionar_ponto(a2)
-    grafo.adicionar_ponto(a3)
-    grafo.adicionar_ponto(b1)
+    grafo.adicionar_trecho("A1", "A2", 2)
+    grafo.adicionar_trecho("A2", "UBS1", 8)
 
-    grafo.adicionar_trecho("A1", "A2", 5)
-    grafo.adicionar_trecho("A2", "A3", 3)
-    grafo.adicionar_trecho("A2", "B1", 4)
+    grafo.adicionar_trecho("A1", "B1", 3)
+    grafo.adicionar_trecho("B1", "UBS1", 2)
 
-    print("Pontos cadastrados:", len(grafo.pontos))
+    ubs, tempo, rota = ubs_mais_proxima(grafo, "A1")
 
-    print("Conexões A1:", len(a1.conexoes))
-    print("Conexões A2:", len(a2.conexoes))
-    print("Conexões A3:", len(a3.conexoes))
-    print("Conexões B1:", len(b1.conexoes))
-
-    print("A1 até A3:", bfs(grafo, "A1", "A3"))
-    print("A1 até B1:", bfs(grafo, "A1", "B1"))
-    print("A1 até A1:", bfs(grafo, "A1", "A1"))
-
-    grafo.alterar_disponibilidade("A2", "A3", False)
-
-    print("A1 até A3 após alagamento:", bfs(grafo, "A1", "A3"))
-    print("A1 até B1 após alagamento:", bfs(grafo, "A1", "B1"))
-
-    print("Rota A1 até A3:", bfs_rota(grafo, "A1", "A3"))
-    print("Rota A1 até B1:", bfs_rota(grafo, "A1", "B1"))
-    print("Rota A1 até A1:", bfs_rota(grafo, "A1", "A1"))
-    print("Rota A1 até inexistente:", bfs_rota(grafo, "A1", "Z9"))
-
-    tempo, rota = dijkstra(grafo, "A1", "A3")
-
+    print("UBS mais próxima:", ubs)
     print("Tempo:", tempo)
     print("Rota:", rota)
-
-    tempo, rota = dijkstra(grafo, "A1", "A1")
-
-    print("Origem igual ao destino:", tempo, rota)
-
-    tempo, rota = dijkstra(grafo, "A1", "Z9")
-
-    print("Destino inexistente:", tempo, rota)
