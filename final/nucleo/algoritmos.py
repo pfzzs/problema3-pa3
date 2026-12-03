@@ -289,22 +289,63 @@ def ubs_mais_proxima(grafo, codigo_origem):
     return None, -1, None
 
 
+def pontos_isolados(grafo):
+    pontos = grafo.pontos
+
+    fila = Fila()
+    visitados = []
+
+    # Adiciona todas as UBS à fila.
+    for ponto in pontos:
+        if ponto.eh_ubs:
+            fila.enfileirar(ponto)
+            visitados.append(ponto)
+
+    # Explora os caminhos disponíveis a partir das UBS.
+    while not fila.esta_vazia():
+
+        ponto_atual = fila.desenfileirar()
+
+        for trecho in ponto_atual.conexoes:
+
+            if not trecho.disponibilidade:
+                continue
+
+            # Identifica o outro extremo do trecho.
+            if ponto_atual == trecho.ponto_origem:
+                proximo_ponto = trecho.ponto_destino
+            else:
+                proximo_ponto = trecho.ponto_origem
+
+            if proximo_ponto not in visitados:
+                visitados.append(proximo_ponto)
+                fila.enfileirar(proximo_ponto)
+
+    # Os pontos não alcançados por nenhuma UBS são isolados.
+    isolados = []
+
+    for ponto in pontos:
+        if ponto not in visitados:
+            isolados.append(ponto.codigo)
+
+    return isolados
+
+
+
 if __name__ == "__main__":
     grafo = modulo_grafo.GrafoBairro()
 
     grafo.adicionar_ponto(modulo_grafo.Ponto("A1", False))
     grafo.adicionar_ponto(modulo_grafo.Ponto("A2", False))
+    grafo.adicionar_ponto(modulo_grafo.Ponto("A3", False))
     grafo.adicionar_ponto(modulo_grafo.Ponto("B1", False))
+    grafo.adicionar_ponto(modulo_grafo.Ponto("B2", False))
     grafo.adicionar_ponto(modulo_grafo.Ponto("UBS1", True))
 
-    grafo.adicionar_trecho("A1", "A2", 2)
-    grafo.adicionar_trecho("A2", "UBS1", 8)
+    grafo.adicionar_trecho("A1", "A2", 3)
+    grafo.adicionar_trecho("A2", "A3", 4)
+    grafo.adicionar_trecho("A3", "UBS1", 2)
 
-    grafo.adicionar_trecho("A1", "B1", 3)
-    grafo.adicionar_trecho("B1", "UBS1", 2)
+    grafo.adicionar_trecho("B1", "B2", 5)
 
-    ubs, tempo, rota = ubs_mais_proxima(grafo, "A1")
-
-    print("UBS mais próxima:", ubs)
-    print("Tempo:", tempo)
-    print("Rota:", rota)
+    print("Pontos isolados:", pontos_isolados(grafo))
