@@ -1,6 +1,6 @@
 """Leitura do arquivo de operações e escrita das respostas.
 
-[R1] Fica fora do núcleo: aqui é permitido usar recursos prontos da
+Fica fora do núcleo: aqui é permitido usar recursos prontos da
 linguagem (open, split, sys.stdout).
 """
 

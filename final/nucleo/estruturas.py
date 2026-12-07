@@ -1,6 +1,6 @@
 """Estruturas auxiliares do núcleo, implementadas à mão.
 
-[R2] O enunciado proíbe no núcleo estruturas e algoritmos prontos (deque,
+O enunciado proíbe no núcleo estruturas e algoritmos prontos (deque,
 heapq, sorted, list.sort...). Aqui ficam as versões próprias, usando só
 vetores simples (list) e tuplas:
 

@@ -1,6 +1,6 @@
 """Índice de pontos: tabela hash própria que traduz código -> índice interno.
 
-[R2] Substitui o dict do Python, que é proibido no núcleo.
+Substitui o dict do Python, que é proibido no núcleo.
 
 Técnica: endereçamento aberto com sondagem linear.
     - Os dados ficam em dois vetores simples: chaves[] e valores[].

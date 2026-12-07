@@ -1,7 +1,7 @@
 from final.nucleo import grafo
 from final.nucleo import grafo as modulo_grafo
 
-# [R2] A Fila foi para estruturas.py com a mesma interface
+# A Fila foi para estruturas.py com a mesma interface
 # (enfileirar / desenfileirar / esta_vazia), mas com desenfileirar O(1):
 # a versão anterior usava pop(0), que desloca o vetor inteiro (O(n)).
 from final.nucleo.estruturas import Fila
