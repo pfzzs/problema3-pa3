@@ -2,10 +2,15 @@
 
 Uso (da raiz do repositório): python final/main.py <arquivo-entrada>
 
-[R1] 1. Lê o arquivo inteiro ANTES de executar (exigência do enunciado).
-     2. Executa as operações, guardando as respostas em uma lista.
-     3. Escreve as respostas na saída padrão e o tempo gasto somente com as
-        operações na saída de erro, como "TEMPO_MS valor".
+1. Lê o arquivo inteiro ANTES de executar (exigência do enunciado).
+2. Executa as operações, guardando as respostas em uma lista.
+3. Escreve as respostas na saída padrão e o tempo gasto somente com as
+   operações na saída de erro, como "TEMPO_MS valor".
+
+As etiquetas [R1]...[R8] nos comentários seguem a divisão do grupo
+(sessão de 03/12), na ordem das operações do enunciado:
+R1 PONTO, R2 TRECHO, R3 ALAGA/LIBERA, R4 PASSOS, R5 TEMPO, R6 ROTA,
+R7 UBSPROX, R8 ISOLADOS.
 """
 
 import os
@@ -25,28 +30,6 @@ from final.nucleo.estruturas import ordenar  # noqa: E402
 from final import entrada_saida  # noqa: E402
 
 
-def buscar_trecho(grafo, codigo_a, codigo_b):
-    """Localiza um trecho entre dois pontos, independentemente do sentido."""
-
-    origem = grafo.buscar_ponto(codigo_a)
-    destino = grafo.buscar_ponto(codigo_b)
-
-    if origem is None or destino is None:
-        return None
-
-    for trecho in origem.conexoes:
-        conecta_pontos = (
-            (trecho.ponto_origem == origem and trecho.ponto_destino == destino)
-            or
-            (trecho.ponto_origem == destino and trecho.ponto_destino == origem)
-        )
-
-        if conecta_pontos:
-            return trecho
-
-    return None
-
-
 def executar_operacao(grafo, partes):
     """Interpreta e executa uma operação do arquivo de entrada."""
 
@@ -60,7 +43,7 @@ def executar_operacao(grafo, partes):
         if len(partes) not in (2, 3):
             return []
 
-        # [R3] Uma única consulta à tabela hash: adicionar_ponto já
+        # [R1 - PONTO] Uma única consulta à tabela hash: adicionar_ponto já
         # devolve False quando o código existe, e aí o ponto mantém o tipo
         # do primeiro cadastro.
         codigo = partes[1]
@@ -79,13 +62,10 @@ def executar_operacao(grafo, partes):
         if len(partes) != 4:
             return []
 
+        # [R2 - TRECHO] Verificações na ordem do contrato:
+        # NAOEXISTE -> INVALIDO -> DUPLICADO.
         codigo_a = partes[1]
         codigo_b = partes[2]
-
-        try:
-            minutos = int(partes[3])
-        except ValueError:
-            return ["INVALIDO"]
 
         if (
             grafo.buscar_ponto(codigo_a) is None
@@ -93,10 +73,17 @@ def executar_operacao(grafo, partes):
         ):
             return ["NAOEXISTE"]
 
+        # Os minutos só são lidos depois do NAOEXISTE, para que um ponto
+        # inexistente responda NAOEXISTE mesmo com minutos malformados.
+        try:
+            minutos = int(partes[3])
+        except ValueError:
+            return ["INVALIDO"]
+
         if codigo_a == codigo_b or minutos <= 0:
             return ["INVALIDO"]
 
-        if buscar_trecho(grafo, codigo_a, codigo_b) is not None:
+        if grafo.buscar_trecho(codigo_a, codigo_b) is not None:
             return ["DUPLICADO"]
 
         grafo.adicionar_trecho(codigo_a, codigo_b, minutos)
@@ -108,38 +95,16 @@ def executar_operacao(grafo, partes):
         if len(partes) != 3:
             return []
 
-        trecho = buscar_trecho(grafo, partes[1], partes[2])
-
-        if trecho is None:
-            return ["NAOEXISTE"]
-
-        if not trecho.disponibilidade:
-            return ["JA"]
-
-        grafo.alterar_disponibilidade(
-            partes[1], partes[2], False
-        )
-
-        return ["OK"]
+        # [R3 - ALAGA] Uma busca só: o grafo já devolve OK / NAOEXISTE / JA.
+        return [grafo.alagar_trecho(partes[1], partes[2])]
 
     elif comando == "LIBERA":
 
         if len(partes) != 3:
             return []
 
-        trecho = buscar_trecho(grafo, partes[1], partes[2])
-
-        if trecho is None:
-            return ["NAOEXISTE"]
-
-        if trecho.disponibilidade:
-            return ["JA"]
-
-        grafo.alterar_disponibilidade(
-            partes[1], partes[2], True
-        )
-
-        return ["OK"]
+        # [R3 - LIBERA]
+        return [grafo.liberar_trecho(partes[1], partes[2])]
 
     elif comando == "PASSOS":
 
@@ -226,7 +191,7 @@ def executar_operacao(grafo, partes):
 
         isolados = algoritmos.pontos_isolados(grafo)
 
-        # [R2] merge sort próprio: O(n log n) em vez do O(n²) da seleção
+        # Merge sort próprio (nucleo/estruturas.py): O(n log n) em vez do O(n²) da seleção
         isolados = ordenar(isolados)
 
         respostas = [str(len(isolados))]
@@ -241,7 +206,7 @@ def executar_operacao(grafo, partes):
 
 def main():
 
-    # [R1] O arquivo vem como argumento (executar.txt:
+    # O arquivo vem como argumento (executar.txt:
     # "python final/main.py <arquivo-entrada>") e é lido inteiro antes de
     # começar a contar o tempo.
     if len(sys.argv) < 2:

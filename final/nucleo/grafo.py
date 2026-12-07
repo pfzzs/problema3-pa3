@@ -32,7 +32,7 @@ class Ponto:
 class GrafoBairro:
         """Bairro como grafo não direcionado com lista de adjacência.
 
-        [R3] Os pontos ficam no vetor self.pontos, na ordem de cadastro, e a
+        Os pontos ficam no vetor self.pontos, na ordem de cadastro, e a
         tabela hash self.indice_por_codigo traduz código -> posição nesse
         vetor. Assim buscar e cadastrar ponto custam O(1) em média, em vez
         de percorrer todos os pontos (O(n)) a cada operação.
@@ -43,7 +43,7 @@ class GrafoBairro:
             self.indice_por_codigo = TabelaHash()
 
         def adicionar_ponto(self, ponto):
-            """Operação PONTO: cadastra o ponto se o código ainda não existe.
+            """[R1 - PONTO] Cadastra o ponto se o código ainda não existe.
 
             Se o código já existe, nada é alterado: o ponto mantém o tipo
             (UBS ou não) do primeiro cadastro.
@@ -71,6 +71,12 @@ class GrafoBairro:
             return self.pontos[indice]
 
         def adicionar_trecho(self, codigo_origem, codigo_destino, minutos):
+            """[R2 - TRECHO] Liga os dois pontos nos dois sentidos.
+
+            O mesmo objeto Trecho entra na lista de conexões dos dois
+            pontos, então alagar por um lado alaga pelo outro também.
+            As validações do contrato ficam em main.py.
+            """
 
             origem = self.buscar_ponto(codigo_origem)
             destino = self.buscar_ponto(codigo_destino)
@@ -85,27 +91,70 @@ class GrafoBairro:
 
             return True
 
+        def buscar_trecho(self, codigo_a, codigo_b):
+            """[R2 - TRECHO] Devolve o trecho entre a e b, em qualquer sentido.
+
+            Única busca de trecho do sistema: TRECHO (DUPLICADO), ALAGA e
+            LIBERA usam esta função.
+
+            Percorre a lista de conexões do ponto que tem MENOS trechos.
+            Custo O(min(grau(a), grau(b))); em um bairro, cada esquina tem
+            poucos trechos, então na prática é quase constante.
+
+            Returns:
+                O Trecho, ou None se algum ponto não existe ou se não há
+                trecho entre eles.
+            """
+            a = self.buscar_ponto(codigo_a)
+            b = self.buscar_ponto(codigo_b)
+
+            if a is None or b is None:
+                return None
+
+            if len(b.conexoes) < len(a.conexoes):
+                a, b = b, a
+
+            for trecho in a.conexoes:
+                if trecho.ponto_origem is b or trecho.ponto_destino is b:
+                    return trecho
+
+            return None
+
         def alterar_disponibilidade(self, codigo_origem, codigo_destino, disponibilidade):
+            """Muda o estado do trecho entre os dois pontos.
 
-            origem = self.buscar_ponto(codigo_origem)
-            destino = self.buscar_ponto(codigo_destino)
+            Returns:
+                True se o trecho existe (e foi alterado); False se não existe.
+            """
+            trecho = self.buscar_trecho(codigo_origem, codigo_destino)
 
-            if origem is None or destino is None:
+            if trecho is None:
                 return False
 
-            for trecho in origem.conexoes:
+            trecho.disponibilidade = disponibilidade
+            return True
 
-                conecta_pontos = (
-                                         trecho.ponto_origem == destino and trecho.ponto_destino == origem
-                                 ) or (
-                                         trecho.ponto_origem == origem and trecho.ponto_destino == destino
-                                 )
+        def _mudar_estado(self, codigo_a, codigo_b, disponivel):
+            """Base de ALAGA e LIBERA, já com as respostas do contrato."""
+            trecho = self.buscar_trecho(codigo_a, codigo_b)
 
-                if conecta_pontos:
-                    trecho.disponibilidade = disponibilidade
-                    return True
+            if trecho is None:
+                return "NAOEXISTE"
 
-            return False
+            if trecho.disponibilidade == disponivel:
+                return "JA"
+
+            # O trecho continua no mapa; só deixa (ou volta a) ser usado.
+            trecho.disponibilidade = disponivel
+            return "OK"
+
+        def alagar_trecho(self, codigo_a, codigo_b):
+            """[R3 - ALAGA] Responde OK, NAOEXISTE ou JA (já estava alagado)."""
+            return self._mudar_estado(codigo_a, codigo_b, False)
+
+        def liberar_trecho(self, codigo_a, codigo_b):
+            """[R3 - LIBERA] Responde OK, NAOEXISTE ou JA (já estava liberado)."""
+            return self._mudar_estado(codigo_a, codigo_b, True)
 
 
 if __name__ == "__main__":
