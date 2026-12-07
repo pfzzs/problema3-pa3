@@ -1,0 +1,16 @@
+# [R1]/[R3] teste de PONTO e da leitura do arquivo
+# linhas em branco e comentarios devem ser ignorados
+
+PONTO CASA1
+PONTO UBS_A UBS
+   # comentario com espacos antes
+PONTO CASA1
+PONTO UBS_A
+PONTO casa1
+PONTO ubs_b ubs
+PASSOS CASA1 casa1
+UBSPROX UBS_A
+UBSPROX ubs_b
+UBSPROX CASA1
+ISOLADOS
+TEMPO CASA1 NAOCADASTRADO

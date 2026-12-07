@@ -1,24 +1,10 @@
 from final.nucleo import grafo
 from final.nucleo import grafo as modulo_grafo
 
-class Fila:
-
-    def __init__(self):
-        self.elementos = []
-
-    def enfileirar(self, elemento):
-        self.elementos.append(elemento)
-
-
-    def desenfileirar(self):
-        if self.esta_vazia():
-            return None
-
-        return self.elementos.pop(0)
-
-
-    def esta_vazia(self):
-        return len(self.elementos) == 0
+# [R2] A Fila foi para estruturas.py com a mesma interface
+# (enfileirar / desenfileirar / esta_vazia), mas com desenfileirar O(1):
+# a versão anterior usava pop(0), que desloca o vetor inteiro (O(n)).
+from final.nucleo.estruturas import Fila
 
 def bfs(grafo, codigo_origem, codigo_destino):
 

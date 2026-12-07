@@ -1,9 +1,28 @@
+"""Versão final - ponto de entrada.
 
+Uso (da raiz do repositório): python final/main.py <arquivo-entrada>
+
+[R1] 1. Lê o arquivo inteiro ANTES de executar (exigência do enunciado).
+     2. Executa as operações, guardando as respostas em uma lista.
+     3. Escreve as respostas na saída padrão e o tempo gasto somente com as
+        operações na saída de erro, como "TEMPO_MS valor".
+"""
+
+import os
 import sys
 import time
 
-from final.nucleo import grafo as modulo_grafo
-from final.nucleo import algoritmos
+# Quando rodamos "python final/main.py", o Python só enxerga a pasta final/,
+# e os imports "from final.nucleo ..." falhariam (ModuleNotFoundError).
+# Colocamos a raiz do repositório no caminho de busca de módulos.
+RAIZ_REPOSITORIO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if RAIZ_REPOSITORIO not in sys.path:
+    sys.path.insert(0, RAIZ_REPOSITORIO)
+
+from final.nucleo import grafo as modulo_grafo  # noqa: E402
+from final.nucleo import algoritmos  # noqa: E402
+from final.nucleo.estruturas import ordenar  # noqa: E402
+from final import entrada_saida  # noqa: E402
 
 
 def buscar_trecho(grafo, codigo_a, codigo_b):
@@ -28,23 +47,6 @@ def buscar_trecho(grafo, codigo_a, codigo_b):
     return None
 
 
-def ordenar_codigos(codigos):
-    """Ordena os códigos sem utilizar sorted() ou list.sort()."""
-
-    resultado = codigos[:]
-
-    for i in range(len(resultado)):
-        menor = i
-
-        for j in range(i + 1, len(resultado)):
-            if resultado[j] < resultado[menor]:
-                menor = j
-
-        resultado[i], resultado[menor] = resultado[menor], resultado[i]
-
-    return resultado
-
-
 def executar_operacao(grafo, partes):
     """Interpreta e executa uma operação do arquivo de entrada."""
 
@@ -58,14 +60,16 @@ def executar_operacao(grafo, partes):
         if len(partes) not in (2, 3):
             return []
 
+        # [R3] Uma única consulta à tabela hash: adicionar_ponto já
+        # devolve False quando o código existe, e aí o ponto mantém o tipo
+        # do primeiro cadastro.
         codigo = partes[1]
-        eh_ubs = len(partes) == 3 and partes[2].upper() == "UBS"
-
-        if grafo.buscar_ponto(codigo) is not None:
-            return ["DUPLICADO"]
+        eh_ubs = len(partes) == 3 and partes[2] == "UBS"
 
         ponto = modulo_grafo.Ponto(codigo, eh_ubs)
-        grafo.adicionar_ponto(ponto)
+
+        if not grafo.adicionar_ponto(ponto):
+            return ["DUPLICADO"]
 
         return ["OK"]
 
@@ -222,7 +226,8 @@ def executar_operacao(grafo, partes):
 
         isolados = algoritmos.pontos_isolados(grafo)
 
-        isolados = ordenar_codigos(isolados)
+        # [R2] merge sort próprio: O(n log n) em vez do O(n²) da seleção
+        isolados = ordenar(isolados)
 
         respostas = [str(len(isolados))]
 
@@ -236,23 +241,14 @@ def executar_operacao(grafo, partes):
 
 def main():
 
-    linhas = sys.stdin.readlines()
+    # [R1] O arquivo vem como argumento (executar.txt:
+    # "python final/main.py <arquivo-entrada>") e é lido inteiro antes de
+    # começar a contar o tempo.
+    if len(sys.argv) < 2:
+        sys.stderr.write("uso: python final/main.py <arquivo-entrada>\n")
+        sys.exit(1)
 
-    operacoes = []
-
-    for linha in linhas:
-
-        linha = linha.strip()
-
-        if linha == "":
-            continue
-
-        if linha.startswith("#"):
-            continue
-
-        partes = linha.split()
-
-        operacoes.append(partes)
+    operacoes = entrada_saida.ler_operacoes(sys.argv[1])
 
     grafo = modulo_grafo.GrafoBairro()
 
@@ -269,15 +265,9 @@ def main():
 
     fim = time.perf_counter()
 
-    for resposta in respostas:
-        print(resposta)
-
-    tempo_ms = (fim - inicio) * 1000
-
-    print(
-        f"TEMPO_MS {tempo_ms:.3f}",
-        file=sys.stderr
-    )
+    # Escreve tudo de uma vez (um print por resposta é lento em cargas grandes).
+    entrada_saida.escrever_respostas(respostas)
+    entrada_saida.escrever_tempo((fim - inicio) * 1000)
 
 
 if __name__ == "__main__":
