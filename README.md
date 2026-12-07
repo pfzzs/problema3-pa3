@@ -7,7 +7,7 @@ Repositório da solução do Problema 3. Sistema que modela o bairro Vila Nova E
 1. Nome: Igor Cunha — Matrícula: <matrícula>  
 2. Nome: Isadora Amancio — Matrícula: <matrícula>  
 3. Nome: Joaquim Ferreira — Matrícula: <matrícula>  
-4. Nome: Pedro  — Matrícula: <matrícula>  
+4. Nome: Pedro Fonseca  — Matrícula: <matrícula>  
 
 ## Linguagem e versão
 
@@ -74,4 +74,10 @@ Cabeçalho e colunas: `arquivo;versao;execucao;tempo_ms;memoria_mb`. `versao` re
 
 ## Reutilização de código dos Problemas 1 e 2
 
-<Descreva aqui o que foi reaproveitado, de qual problema e de qual grupo veio, e onde entra no código. Se nada foi reaproveitado, escreva "Nenhum código dos Problemas 1 e 2 foi reaproveitado.">
+## Uso de IA
+
+**Pedro Fonseca**
+
+- **Perplexity:** apoio no entendimento dos algoritmos utilizados (BFS, Dijkstra, tabela hash), a partir de materiais encontrados na internet.
+- **ChatGPT:** pesquisa sobre as estruturas de dados em Python e sobre o que é ou não permitido no núcleo pela regra de bibliotecas.
+- **Claude:** correção de alguns bugs que não estava conseguindo resolver.
