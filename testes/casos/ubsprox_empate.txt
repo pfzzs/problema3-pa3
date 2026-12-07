@@ -1,0 +1,8 @@
+# UBSPROX no empate de tempo: vence a UBS de MENOR CODIGO (UBS_A),
+# mesmo cadastrada depois de UBS_B.
+PONTO X
+PONTO UBS_B UBS
+PONTO UBS_A UBS
+TRECHO X UBS_B 3
+TRECHO X UBS_A 3
+UBSPROX X
