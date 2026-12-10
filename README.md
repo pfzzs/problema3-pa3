@@ -49,16 +49,37 @@ Regras: `PASSOS` e `TEMPO` de um ponto para ele mesmo respondem `0`; `ROTA` resp
 
 ## Como compilar e executar
 
-Veja `executar.txt` para os comandos exatos de cada versão. Exemplo genérico:
+Python é interpretado, então não há etapa de compilação. Os comandos de cada versão estão em `executar.txt` (no Windows `python`; no macOS/Linux `python3`). Todos são executados a partir da raiz do repositório:
 
 ```sh
-# versão alternativa
-<comando-compilacao-alternativa>
-<comando-execucao-alternativa> <arquivo-entrada>
+# versão alternativa (descartada)
+python alternativa/main.py <arquivo-entrada>
 
 # versão final
-<comando-compilacao-final>
-<comando-execucao-final> <arquivo-entrada>
+python final/main.py <arquivo-entrada>
+```
+
+As respostas saem na saída padrão e o tempo das operações na saída de erro, como `TEMPO_MS valor`.
+
+### Testes
+
+```sh
+python testes/test_estruturas.py
+python testes/test_indice_pontos.py
+python testes/test_operacoes.py
+
+# croqui: compara a saída da final com as respostas calculadas à mão
+python final/main.py testes/casos/croqui.txt 2>/dev/null | diff - testes/casos/croqui_esperado.txt
+```
+
+### Comandos que geram as tabelas do relatório
+
+```sh
+# roda as cargas de testes/arquivos/ 3 vezes em cada versão e grava medicoes/medicoes.csv
+python3 testes/medir.py
+
+# Tabela de medições (seção 5 do relatório): mediana das 3 execuções de cada carga
+python3 testes/medir.py --tabela
 ```
 
 ## medicoes.csv
@@ -67,12 +88,14 @@ Cabeçalho e colunas: `arquivo;versao;execucao;tempo_ms;memoria_mb`. `versao` re
 
 ## Método de medição de memória
 
-- O que é medido: <descreva, ex. pico de memória residente do processo durante a execução das operações>
-- Ferramenta: <descreva, ex. GetProcessMemoryInfo no Windows, /usr/bin/time -v, etc.>
-- Momento da medição: <descreva, ex. após leitura completa do arquivo e antes de escrever respostas, ou pico durante toda a execução>
+- O que é medido: pico de memória residente (max RSS) do processo do programa.
+- Ferramenta: `testes/medir.py`, que inicia cada execução como processo separado e, ao final, lê o `ru_maxrss` do processo com `os.wait4` (o mesmo valor que `/usr/bin/time -l` mostra no macOS). O valor é convertido para MB. Funciona em macOS e Linux.
+- Momento da medição: pico durante toda a execução (leitura do arquivo, operações e escrita das respostas).
 - O mesmo método é aplicado às duas versões (alternativa e final).
 
 ## Reutilização de código dos Problemas 1 e 2
+
+Nenhum código dos Problemas 1 e 2 foi reaproveitado. As estruturas do núcleo (tabela hash, fila, heap e ordenação) foram escritas neste problema.
 
 ## Uso de IA
 

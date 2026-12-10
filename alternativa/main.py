@@ -257,7 +257,14 @@ def op_caminho(cmd, parts, point_codes, edges_u, edges_v, edges_w, flooded, inf_
             while cur != -1:
                 path.append(point_codes[cur])
                 cur = prev[cur]
-            path.reverse()
+            # [REVISAO 10/12 - Pedro] antes: path.reverse() (método pronto,
+            # proibido no núcleo). Inverte trocando as pontas até o meio.
+            i = 0
+            j = len(path) - 1
+            while i < j:
+                path[i], path[j] = path[j], path[i]
+                i += 1
+                j -= 1
             out.append(str(dist[bi]) + " " + " ".join(path))
 
 
