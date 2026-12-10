@@ -27,7 +27,8 @@ from final.nucleo.estruturas import HeapMinimo
 #   3. laço do menor        -> HeapMinimo (nucleo/estruturas.py), O(log n)
 #
 # Nomes, parâmetros e retornos das funções NÃO mudaram (main.py não muda).
-# bfs_rota não foi alterada (não é usada por nenhuma operação).
+# [REVISAO 10/12 - Pedro] bfs_rota foi removida: não era chamada por nenhuma
+# operação e usava .index() e .reverse() (métodos prontos, proibidos no núcleo).
 #
 # Resultado medido: carga de 50.000 pontos em ~9 s; respostas iguais às da
 # alternativa nas cargas de 1.000 e 5.000 e ao arquivo pequeno do professor.
@@ -94,71 +95,6 @@ def bfs(grafo, codigo_origem, codigo_destino):
                 fila.enfileirar(proximo_ponto)
 
     return -1
-
-
-def bfs_rota(grafo, codigo_origem, codigo_destino):
-
-    origem = grafo.buscar_ponto(codigo_origem)
-    destino = grafo.buscar_ponto(codigo_destino)
-
-    if origem is None or destino is None:
-        return None
-
-    fila = Fila()
-
-    pontos_visitados = []
-    predecessores = []
-
-    fila.enfileirar(origem)
-    pontos_visitados.append(origem)
-    predecessores.append(None)
-
-    while not fila.esta_vazia():
-
-        ponto_atual = fila.desenfileirar()
-
-        if ponto_atual == destino:
-            break
-
-        for trecho in ponto_atual.conexoes:
-
-            # Ignora trechos alagados
-            if not trecho.disponibilidade:
-                continue
-
-            # Identifica o outro ponto da conexão
-            if ponto_atual == trecho.ponto_origem:
-                proximo_ponto = trecho.ponto_destino
-            else:
-                proximo_ponto = trecho.ponto_origem
-
-            # Verifica se já foi visitado
-            if proximo_ponto not in pontos_visitados:
-
-                pontos_visitados.append(proximo_ponto)
-                predecessores.append(ponto_atual)
-
-                fila.enfileirar(proximo_ponto)
-
-    # Verifica se o destino foi encontrado
-    if destino not in pontos_visitados:
-        return None
-
-    # Reconstrói a rota
-    rota = []
-    ponto_atual = destino
-
-    while ponto_atual is not None:
-
-        rota.append(ponto_atual.codigo)
-
-        indice = pontos_visitados.index(ponto_atual)
-        ponto_atual = predecessores[indice]
-
-    # Inverte a rota para apresentar origem -> destino
-    rota.reverse()
-
-    return rota
 
 
 def dijkstra(grafo, codigo_origem, codigo_destino):

@@ -1,0 +1,8 @@
+# Arquivos gerados pelo Python
+__pycache__/
+*.pyc
+
+# Configuracoes de editor
+.idea/
+.vscode/
+.DS_Store
