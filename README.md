@@ -4,10 +4,10 @@ Repositório da solução do Problema 3. Sistema que modela o bairro Vila Nova E
 
 ## Integrantes
 
-1. Nome: Igor Cunha — Matrícula: <matrícula>  
-2. Nome: Isadora Amancio — Matrícula: <matrícula>  
-3. Nome: Joaquim Ferreira — Matrícula: <matrícula>  
-4. Nome: Pedro Fonseca  — Matrícula: <matrícula>  
+1. Nome: Igor Cunha 
+2. Nome: Isadora Amancio   
+3. Nome: Joaquim Ferreira   
+4. Nome: Pedro Fonseca  
 
 ## Linguagem e versão
 
@@ -104,3 +104,7 @@ Nenhum código dos Problemas 1 e 2 foi reaproveitado. As estruturas do núcleo (
 - **Perplexity:** apoio no entendimento dos algoritmos utilizados (BFS, Dijkstra, tabela hash), a partir de materiais encontrados na internet.
 - **ChatGPT:** pesquisa sobre as estruturas de dados em Python e sobre o que é ou não permitido no núcleo pela regra de bibliotecas.
 - **Claude:** correção de alguns bugs que não estava conseguindo resolver.
+
+**Joaquim Ferreira**
+
+- **Gemini:** Orientação na construção do algoritmo de Bellman-Ford para relaxamento de arestas sobre grafos em Python.
